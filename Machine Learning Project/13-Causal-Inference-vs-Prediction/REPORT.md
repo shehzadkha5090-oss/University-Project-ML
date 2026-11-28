@@ -1,0 +1,111 @@
+# Project 13 — Causal Inference vs Prediction — Report
+
+## Objective
+Estimate a causal effect using matching or regression, compare with a predictive model, and explain discrepancies.
+
+## Dataset
+`student_dataset.csv` — 10,000 students, target `Result` (Pass / Fail: 9,013 Pass, 987 Fail).
+ADAPTATION: no marketing campaign exists in this data. Treatment = Extracurricular participation (Yes/No), outcome = FinalExamScore (and Pass). This is observational: the estimates below assume no unmeasured confounding, which this file cannot prove. Do not present them as proven causal effects.
+
+## What happened in this code
+Naive difference in means, propensity-score nearest-neighbour matching (caliper 0.05), and regression adjustment. The predictive model (Random Forest for FinalExamScore) is shown separately — prediction is not causation.
+
+The notebook loads the dataset, builds the features, runs the method for this project,
+prints the results below, and draws the graph at the end of the code.
+
+## Results (printed output, Colab run)
+```text
+Drive already mounted at /content/drive; to attempt to forcibly remount, call drive.mount("/content/drive", force_remount=True).
+Dataset path used: /content/drive/MyDrive/ML_Lab_Projects/Dataset/student_dataset.csv
+Dataset loaded successfully. Shape: (10000, 18)
+Shape: (10000, 18)
+
+Columns: ['StudentID', 'StudentName', 'Gender', 'Age', 'Department', 'Semester', 'Attendance', 'AssignmentScore', 'QuizScore', 'MidtermScore', 'FinalExamScore', 'StudyHoursPerDay', 'PreviousGPA', 'Extracurricular', 'InternetAccess', 'FamilyIncome', 'SleepHours', 'Result']
+
+Dtypes:
+ StudentID            object
+StudentName          object
+Gender               object
+Age                   int64
+Department           object
+Semester              int64
+Attendance            int64
+AssignmentScore       int64
+QuizScore             int64
+MidtermScore          int64
+FinalExamScore        int64
+StudyHoursPerDay    float64
+PreviousGPA         float64
+Extracurricular      object
+InternetAccess       object
+FamilyIncome         object
+SleepHours          float64
+Result               object
+dtype: object
+
+Missing values per column:
+ StudentID           0
+StudentName         0
+Gender              0
+Age                 0
+Department          0
+Semester            0
+Attendance          0
+AssignmentScore     0
+QuizScore           0
+MidtermScore        0
+FinalExamScore      0
+StudyHoursPerDay    0
+PreviousGPA         0
+Extracurricular     0
+InternetAccess      0
+FamilyIncome        0
+SleepHours          0
+Result              0
+dtype: int64
+
+Target (Result) counts:
+ Result
+Pass    9013
+Fail     987
+Name: count, dtype: int64
+
+Target proportions:
+ Result
+Pass    0.9013
+Fail    0.0987
+Name: proportion, dtype: float64
+
+Numeric summary:
+             Age  Semester  Attendance  AssignmentScore  QuizScore  MidtermScore  FinalExamScore  StudyHoursPerDay  PreviousGPA  SleepHours
+count  10000.00  10000.00    10000.00         10000.00   10000.00      10000.00        10000.00          10000.00     10000.00    10000.00
+mean      21.52      4.48       70.01            67.27      65.14         62.55           62.55              5.21         2.75        6.50
+std        2.29      2.29       17.75            19.06      20.44         22.01           21.87              2.74         0.72        1.44
+min       18.00      1.00       40.00            35.00      30.00         25.00           25.00              0.50         1.50        4.00
+25%       20.00      2.00       55.00            51.00      48.00         44.00           44.00              2.80         2.12        5.30
+50%       22.00      4.00       70.00            67.00      65.00         62.00           63.00              5.20         2.74        6.50
+75%       24.00      6.00       85.00            84.00      83.00         82.00           82.00              7.60         3.37        7.70
+max       25.00      8.00      100.00           100.00     100.00        100.00          100.00             10.00         4.00        9.00
+Treated (Extracurricular=Yes): 4992 | Control: 5008
+Naive difference in mean FinalExamScore (treated - control): 0.09
+Naive Pass rate treated vs control: 0.8988 vs 0.9038
+Propensity matching: 1489 pairs, ATT (mean Final diff) = -0.16
+Regression adjustment: treatment coefficient = 0.09 FinalExamScore points (holding covariates fixed)
+Predictive RandomForest for FinalExamScore: R2=-0.0243 MAE=19.05
+```
+
+## Conclusions
+Conclusion: the naive gap mixes the treatment with background differences (e.g. PreviousGPA, study habits).
+Matching / regression try to remove those observed differences; the predictive R2 answers a different question
+(how well Final can be forecast), not 'what would happen if a student joined extracurricular activities'.
+
+## What to do in this code
+1. Install the requirements: `pip install -r ../../requirements.txt` (from the repo root: `pip install -r requirements.txt`).
+2. Open `main.ipynb` in Google Colab and choose Runtime > Run all (or run it locally with Jupyter).
+3. Check the printed results against the Results section above — the numbers should match.
+4. The graph is saved to `output/` and shown on screen.
+5. To change the experiment, edit only the project code in the last cell of `main.ipynb`;
+   the dataset loading in the first cell stays the same.
+
+## Graph
+![graph.png](output/graph.png)
